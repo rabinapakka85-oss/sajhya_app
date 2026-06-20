@@ -1,0 +1,37 @@
+name: Generate Android Folder
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  generate-android:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Setup Flutter
+      uses: actions/setup-flutter@v3
+      with:
+        flutter-version: '3.19.0'
+    
+    - name: Generate android folder
+      run: |
+        # Generate a temporary project
+        cd /tmp
+        flutter create temp_project
+        
+        # Copy the android folder to your project
+        cp -r temp_project/android $GITHUB_WORKSPACE/
+        cp -r temp_project/android/gradle.properties $GITHUB_WORKSPACE/android/gradle.properties
+    
+    - name: Commit and push android folder
+      run: |
+        cd $GITHUB_WORKSPACE
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        git add android/
+        git commit -m "Add android directory for Flutter build" || echo "No changes to commit"
+        git push origin main
